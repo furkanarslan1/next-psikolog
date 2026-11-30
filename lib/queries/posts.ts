@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from "next/cache"
 
 import type { PostTypeValue } from "@/lib/blog-config"
 import { cacheTags } from "@/lib/cache-tags"
-import { db } from "@/lib/db"
+import { dbRead as db } from "@/lib/db"
 
 const published = { status: "PUBLISHED" } as const
 
