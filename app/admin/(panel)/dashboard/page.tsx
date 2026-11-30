@@ -10,7 +10,7 @@ export default function DashboardPage() {
     <>
       <h1 className="text-2xl font-semibold">Panel</h1>
       <p className="text-muted-foreground">
-        Yazılarnı buradan yöneteceksiniz.
+        Yazılarınızı buradan yöneteceksiniz.
       </p>
     </>
   )

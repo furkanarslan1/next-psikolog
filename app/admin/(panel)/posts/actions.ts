@@ -23,8 +23,9 @@ function buildPostData(values: PostValues) {
     lang: values.lang,
     title: values.title,
     excerpt: values.excerpt,
-    // yalnızca özet gösterilecekse gövde saklanmaz
-    content: values.fullText ? sanitizeContent(values.content) : "",
+    // gövde, yalnızca özet gösterilse de saklanır (sitede görünmez); kutu yanlışlıkla
+    // kapatılırsa metin kaybolmasın
+    content: sanitizeContent(values.content),
     fullText: values.fullText,
     featured: values.featured,
     publishedIn: values.publishedIn || null,

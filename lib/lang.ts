@@ -29,7 +29,13 @@ const codes: Record<string, string> = {
 
 export function langCode(name: string | null | undefined) {
   if (!name) return undefined
-  const key = name.trim().toLocaleLowerCase("tr")
-  if (/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(key)) return key
-  return codes[key]
+  const value = name.trim()
+  // Türkçe küçültme "İ"yi doğru çevirir ama "I"yı "ı" yapar ("Italiano", "IT");
+  // bu yüzden hem Türkçe hem genel küçültme denenir
+  const trKey = value.toLocaleLowerCase("tr")
+  const key = value.toLowerCase()
+  const known = codes[trKey] ?? codes[key]
+  if (known) return known
+  if (/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/.test(key)) return key
+  return undefined
 }

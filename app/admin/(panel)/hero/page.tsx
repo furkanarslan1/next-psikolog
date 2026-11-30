@@ -5,6 +5,7 @@ import { Suspense } from "react"
 import { FormSkeleton } from "@/components/admin/skeletons"
 import { HeroForm } from "@/components/hero-form"
 import { db } from "@/lib/db"
+import { requireAdminPage } from "@/lib/require-admin"
 
 export const metadata: Metadata = {
   title: "Hero",
@@ -24,6 +25,7 @@ export default function HeroPage() {
 
 async function HeroEditor() {
   await connection()
+  await requireAdminPage()
   const hero = await db.hero.findUnique({ where: { id: "main" } })
 
   return (

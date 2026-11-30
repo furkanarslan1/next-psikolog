@@ -6,6 +6,7 @@ import { Suspense } from "react"
 import { FormSkeleton } from "@/components/admin/skeletons"
 import { PostForm } from "@/components/post-form"
 import { db } from "@/lib/db"
+import { requireAdminPage } from "@/lib/require-admin"
 
 export const metadata: Metadata = {
   title: "Kaydı düzenle",
@@ -29,6 +30,7 @@ async function EditPostForm({
   params: PageProps<"/admin/posts/[id]">["params"]
 }) {
   await connection()
+  await requireAdminPage()
   const { id } = await params
   const post = await db.post.findUnique({ where: { id } })
   if (!post) notFound()

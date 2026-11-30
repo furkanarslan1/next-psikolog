@@ -18,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { db } from "@/lib/db"
+import { requireAdminPage } from "@/lib/require-admin"
 
 export const metadata: Metadata = {
   title: "Yazılar",
@@ -45,6 +46,7 @@ export default function PostsPage() {
 
 async function PostsTable() {
   await connection()
+  await requireAdminPage()
   const posts = await db.post.findMany({ orderBy: { updatedAt: "desc" } })
 
   return (
