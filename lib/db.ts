@@ -9,6 +9,23 @@ const globalForPrisma = globalThis as unknown as {
 
 const connectionString = process.env.DATABASE_URL
 
+// Yanlış biçimli adres, sürücünün anlaşılmaz hatalarıyla ("[object ErrorEvent]", "Wrong URL scheme")
+// derlemeyi düşürür; nedeni açıkça söyle (değerin kendisini yazdırmadan).
+function checkConnectionString(value: string | undefined) {
+  if (!value) throw new Error("DATABASE_URL tanımlı değil (Vercel: Settings → Environment Variables).")
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    throw new Error("DATABASE_URL geçerli bir adres değil: tırnak, boşluk ya da 'psql' komutu olmadan yalnızca postgresql://... yazılmalı.")
+  }
+  if (!["postgres:", "postgresql:"].includes(url.protocol))
+    throw new Error(`DATABASE_URL "${url.protocol}//" ile başlıyor; Neon bağlantı adresi postgresql:// ile başlamalı.`)
+  if (!url.username || url.pathname.length <= 1)
+    throw new Error("DATABASE_URL içinde kullanıcı adı veya veritabanı adı eksik (postgresql://kullanici:sifre@sunucu/veritabani).")
+}
+checkConnectionString(connectionString)
+
 // Admin işlemleri ve betikler: WebSocket havuzu (işlem/transaction desteği gerekir)
 export const db =
   globalForPrisma.prisma ??
