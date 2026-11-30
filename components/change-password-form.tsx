@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 
 import { changePasswordAction, logoutAction } from "@/app/admin/actions"
+import { runAction } from "@/components/admin/form-helpers"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -38,7 +39,8 @@ export function ChangePasswordForm() {
   })
 
   async function onSubmit(values: ChangePasswordValues) {
-    const result = await changePasswordAction(values)
+    const result = await runAction(() => changePasswordAction(values))
+    if (!result) return
     if (result.error) {
       toast.error(result.error)
       form.reset()
@@ -57,7 +59,9 @@ export function ChangePasswordForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        {/* method="post": JavaScript yüklenmezse tarayıcı formu GET ile gönderip şifreyi
+              adres çubuğuna (ve sunucu günlüğüne) yazardı */}
+          <form method="post" onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <FieldGroup>
             {fields.map(({ name, label, autoComplete }) => (
               <Controller

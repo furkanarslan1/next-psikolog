@@ -59,7 +59,7 @@ export async function createPostAction(values: PostValues) {
       },
     })
     invalidateBlog({ postSlugs: [post.slug] })
-    return { error: undefined, id: post.id }
+    return { error: undefined, id: post.id, slug: post.slug }
   } catch (error) {
     if (isUniqueViolation(error)) {
       return { error: "Yazı kaydedilemedi, lütfen tekrar deneyin" }
@@ -99,7 +99,7 @@ export async function updatePostAction(id: string, values: PostValues) {
       },
     })
     invalidateBlog({ postSlugs: [existing.slug, slug] })
-    return { error: undefined, id }
+    return { error: undefined, id, slug }
   } catch (error) {
     if (isUniqueViolation(error)) {
       return { error: "Yazı kaydedilemedi, lütfen tekrar deneyin" }

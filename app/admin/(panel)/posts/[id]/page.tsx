@@ -38,6 +38,8 @@ async function EditPostForm({
   return (
     <PostForm
       postId={post.id}
+      slug={post.slug}
+      everPublished={post.publishedAt !== null}
       initialValues={{
         type: post.type,
         lang: post.lang === "fr" ? "fr" : "tr",

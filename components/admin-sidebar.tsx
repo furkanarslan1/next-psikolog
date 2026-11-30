@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  ExternalLinkIcon,
   FileTextIcon,
   HouseIcon,
   KeyRoundIcon,
@@ -89,6 +90,14 @@ export function AdminSidebar({
         ))}
       </SidebarContent>
       <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton render={<a href="/" target="_blank" rel="noopener noreferrer" />}>
+              <ExternalLinkIcon />
+              Siteyi görüntüle
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
         <form action={logoutAction}>
           <SidebarMenu>
             <SidebarMenuItem>

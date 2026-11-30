@@ -1,11 +1,11 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useRouter } from "next/navigation"
 import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 
 import { saveContactAction } from "@/app/admin/(panel)/contact/actions"
+import { runAction, SaveStatus, UnsavedChangesGuard } from "@/components/admin/form-helpers"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
@@ -16,20 +16,21 @@ import { contactSchema, type ContactValues } from "@/lib/validations/contact"
 const emptyValues: ContactValues = { email: "", phone: "", whatsapp: "", address: "", instagram: "" }
 
 export function ContactForm({ initialValues }: { initialValues?: ContactValues }) {
-  const router = useRouter()
   const form = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: initialValues ?? emptyValues,
   })
 
   async function onSubmit(values: ContactValues) {
-    const result = await saveContactAction(values)
+    const result = await runAction(() => saveContactAction(values))
+    if (!result) return
     if (result.error) {
       toast.error(result.error)
       return
     }
     toast.success("İletişim bilgileri kaydedildi")
-    router.push("/admin/dashboard")
+    // sayfada kalınır; kaydedilen değerler yeni başlangıç olur
+    form.reset(values)
   }
 
   return (
@@ -109,9 +110,13 @@ export function ContactForm({ initialValues }: { initialValues?: ContactValues }
                 </Field>
               )}
             />
-            <Button type="submit" className="w-fit" disabled={form.formState.isSubmitting}>
-              Kaydet
-            </Button>
+            <div className="flex flex-wrap items-center gap-4">
+              <Button type="submit" disabled={form.formState.isSubmitting || !form.formState.isDirty}>
+                Kaydet
+              </Button>
+              <SaveStatus dirty={form.formState.isDirty} saving={form.formState.isSubmitting} />
+              <UnsavedChangesGuard when={form.formState.isDirty && !form.formState.isSubmitting} />
+            </div>
           </FieldGroup>
         </CardContent>
       </Card>

@@ -47,6 +47,9 @@ const nextConfig: NextConfig = {
   logging: {
     serverFunctions: false,
   },
+  // dev sunucusu 127.0.0.1'den açıldığında JS'yi engellemesin (yoksa sayfa hydrate olmaz,
+  // formlar JavaScript'siz gönderilir)
+  allowedDevOrigins: ["127.0.0.1"],
   cacheComponents: true,
   partialPrefetching: true,
   // eski adresler (blog, kategori, etiket) kalıcı olarak yeni yerlerine taşınır

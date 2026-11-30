@@ -56,7 +56,9 @@ export function LoginForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+          {/* method="post": JavaScript yüklenmezse tarayıcı formu GET ile gönderip şifreyi
+              adres çubuğuna (ve sunucu günlüğüne) yazardı */}
+          <form method="post" onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <FieldGroup>
               <Controller
                 name="email"
