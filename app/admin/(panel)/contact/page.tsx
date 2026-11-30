@@ -5,6 +5,7 @@ import { Suspense } from "react"
 import { FormSkeleton } from "@/components/admin/skeletons"
 import { ContactForm } from "@/components/contact-form"
 import { db } from "@/lib/db"
+import { requireAdminPage } from "@/lib/require-admin"
 
 export const metadata: Metadata = {
   title: "İletişim",
@@ -24,6 +25,7 @@ export default function ContactPage() {
 
 async function ContactEditor() {
   await connection()
+  await requireAdminPage()
   const contact = await db.contact.findUnique({ where: { id: "main" } })
 
   return (

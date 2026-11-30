@@ -60,6 +60,19 @@ export async function getFeaturedPosts() {
   })
 }
 
+// Fransızca yayın listesi: sayfalama yok, tüm yayınlanmış kayıtlar
+export async function getAllPostCards() {
+  "use cache"
+  cacheLife("days")
+  cacheTag(cacheTags.posts)
+
+  return db.post.findMany({
+    where: published,
+    orderBy: { publishedAt: "desc" },
+    select: cardSelect,
+  })
+}
+
 export type PostCard = Awaited<ReturnType<typeof getPostsPage>>["posts"][number]
 
 export async function getPostBySlug(slug: string) {

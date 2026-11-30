@@ -1,6 +1,9 @@
 import { db } from "@/lib/db"
 import { slugify } from "@/lib/slug"
 
+// /yazilar altında sabit rota adları: yazı slug'ı bunlarla çakışmamalı
+const RESERVED = new Set(["sayfa", "tur"])
+
 // Başlıktan benzersiz slug üretir: aynısı varsa sonuna -2, -3 ... ekler.
 export async function uniquePostSlug(title: string, excludeId?: string) {
   const base = slugify(title) || "yazi"
@@ -11,7 +14,7 @@ export async function uniquePostSlug(title: string, excludeId?: string) {
     },
     select: { slug: true },
   })
-  const used = new Set(taken.map((post) => post.slug))
+  const used = new Set([...RESERVED, ...taken.map((post) => post.slug)])
   if (!used.has(base)) return base
 
   for (let n = 2; ; n++) {

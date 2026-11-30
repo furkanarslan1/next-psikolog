@@ -46,9 +46,17 @@ export function FeaturedSlider({
     if (!el) return
     const first = el.children[0] as HTMLElement | undefined
     const step = first ? first.offsetWidth + 24 : el.clientWidth
-    setIndex(Math.min(total - 1, Math.round(el.scrollLeft / step)))
-    setCanPrev(el.scrollLeft > 4)
-    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4)
+    const canScrollPrev = el.scrollLeft > 4
+    const canScrollNext = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
+    // geniş ekranda birden çok kart görünür; sona gelindiğinde son kart sayılır
+    // (yoksa 6 kartta sayaç 04 / 06'da kalırdı)
+    setIndex(
+      canScrollPrev && !canScrollNext
+        ? total - 1
+        : Math.min(total - 1, Math.round(el.scrollLeft / step))
+    )
+    setCanPrev(canScrollPrev)
+    setCanNext(canScrollNext)
   }, [total])
 
   useEffect(() => {

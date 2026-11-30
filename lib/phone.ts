@@ -7,7 +7,8 @@ export function normalizePhone(input: string) {
   if (digits.startsWith("+")) digits = digits.slice(1)
   else if (digits.startsWith("00")) digits = digits.slice(2)
   else if (digits.startsWith("0") && digits.length === 11) digits = `90${digits.slice(1)}`
-  else if (digits.length === 10 && digits.startsWith("5")) digits = `90${digits}`
+  // 0'sız yazılmış yurt içi numara (cep 5xx, sabit hat 212/312 ...): ülke kodu eklenir
+  else if (digits.length === 10 && !digits.startsWith("0")) digits = `90${digits}`
 
   return /^\d{10,15}$/.test(digits) ? `+${digits}` : null
 }

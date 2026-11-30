@@ -5,6 +5,7 @@ import { Suspense } from "react"
 import { FormSkeleton } from "@/components/admin/skeletons"
 import { AboutForm } from "@/components/about-form"
 import { db } from "@/lib/db"
+import { requireAdminPage } from "@/lib/require-admin"
 
 export const metadata: Metadata = {
   title: "Hakkımda",
@@ -24,6 +25,7 @@ export default function AboutPage() {
 
 async function AboutEditor() {
   await connection()
+  await requireAdminPage()
   const about = await db.about.findUnique({ where: { id: "main" } })
 
   return (
