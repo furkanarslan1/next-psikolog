@@ -1,11 +1,11 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useRouter } from "next/navigation"
 import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 
 import { saveHeroAction } from "@/app/admin/(panel)/hero/actions"
+import { runAction, SaveStatus, UnsavedChangesGuard } from "@/components/admin/form-helpers"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
@@ -20,21 +20,21 @@ const emptyValues: HeroValues = {
 }
 
 export function HeroForm({ initialValues }: { initialValues?: HeroValues }) {
-  const router = useRouter()
-
   const form = useForm<HeroValues>({
     resolver: zodResolver(heroSchema),
     defaultValues: initialValues ?? emptyValues,
   })
 
   async function onSubmit(values: HeroValues) {
-    const result = await saveHeroAction(values)
+    const result = await runAction(() => saveHeroAction(values))
+    if (!result) return
     if (result.error) {
       toast.error(result.error)
       return
     }
     toast.success("Hero kaydedildi")
-    router.push("/admin/dashboard")
+    // sayfada kalınır; kaydedilen değerler yeni başlangıç olur
+    form.reset(values)
   }
 
   return (
@@ -91,9 +91,13 @@ export function HeroForm({ initialValues }: { initialValues?: HeroValues }) {
         </CardContent>
       </Card>
 
-      <Button type="submit" className="w-fit" disabled={form.formState.isSubmitting}>
-        Kaydet
-      </Button>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="submit" disabled={form.formState.isSubmitting || !form.formState.isDirty}>
+          Kaydet
+        </Button>
+        <SaveStatus dirty={form.formState.isDirty} saving={form.formState.isSubmitting} />
+        <UnsavedChangesGuard when={form.formState.isDirty && !form.formState.isSubmitting} />
+      </div>
     </form>
   )
 }

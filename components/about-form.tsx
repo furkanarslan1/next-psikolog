@@ -1,11 +1,11 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useRouter } from "next/navigation"
 import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 
 import { saveAboutAction } from "@/app/admin/(panel)/about/actions"
+import { runAction, SaveStatus, UnsavedChangesGuard } from "@/components/admin/form-helpers"
 import { RichTextEditor } from "@/components/rich-text-editor"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -15,21 +15,21 @@ import { aboutSchema, type AboutValues } from "@/lib/validations/about"
 const emptyValues: AboutValues = { content: "", contentFr: "" }
 
 export function AboutForm({ initialValues }: { initialValues?: AboutValues }) {
-  const router = useRouter()
-
   const form = useForm<AboutValues>({
     resolver: zodResolver(aboutSchema),
     defaultValues: initialValues ?? emptyValues,
   })
 
   async function onSubmit(values: AboutValues) {
-    const result = await saveAboutAction(values)
+    const result = await runAction(() => saveAboutAction(values))
+    if (!result) return
     if (result.error) {
       toast.error(result.error)
       return
     }
     toast.success("Hakkımda kaydedildi")
-    router.push("/admin/dashboard")
+    // sayfada kalınır; kaydedilen değerler yeni başlangıç olur
+    form.reset(values)
   }
 
   return (
@@ -38,7 +38,7 @@ export function AboutForm({ initialValues }: { initialValues?: AboutValues }) {
         <CardHeader>
           <CardTitle>Metin</CardTitle>
           <CardDescription>
-            Ana sayfadaki Hakkımda bölümünde olduğu gibi görünür
+            Sitedeki Hakkımda sayfasında (/hakkimda) görünür
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -79,9 +79,13 @@ export function AboutForm({ initialValues }: { initialValues?: AboutValues }) {
         </CardContent>
       </Card>
 
-      <Button type="submit" className="w-fit" disabled={form.formState.isSubmitting}>
-        Kaydet
-      </Button>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="submit" disabled={form.formState.isSubmitting || !form.formState.isDirty}>
+          Kaydet
+        </Button>
+        <SaveStatus dirty={form.formState.isDirty} saving={form.formState.isSubmitting} />
+        <UnsavedChangesGuard when={form.formState.isDirty && !form.formState.isSubmitting} />
+      </div>
     </form>
   )
 }
